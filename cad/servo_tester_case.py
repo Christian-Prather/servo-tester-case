@@ -178,7 +178,7 @@ def through(x0, py0, x1, py1, ch=0.0, what=""):
         loft = Part.makeLoft([lo_w, hi_w], True)
         lid = cut(lid, loft, what + " chamfer")
 
-through(10.7, -0.5, 28.3, 8.6, 0.8, "header window")
+through(10.2, -0.5, 28.8, 8.6, 0.8, "header window")  # 6 plugs up to 2.9 wide + 0.9/side
 through(49.5, 2.5, 75.0, 15.0, 0.8, "lcd window")
 through(IX0, 7.2, 6.8, 21.5, 0.8, "switch window")
 through(IX0, TERM_PY[0], 10.0, TERM_PY[1], 0.0, "terminal top")
@@ -264,6 +264,15 @@ for i, x in enumerate(SL_X):
         lev = pbox(x - 1.0, py, x + 1.0, py + 2.0, Z_TOP, Z_TOP + H_LEVER_TIP)
         chk(lev.common(lid).Volume < 1e-3, f"lever{i+1} @PY{py:.1f} clears lid")
 # plunger seat play: plunger resting on button, cone gap to seat
+# servo plugs: 6 housings side by side on the header (2.54 pitch), wires up
+hcx = (11.7 + 27.3) / 2
+for pw in (2.54, 2.9):
+    hit = 0.0
+    for i in range(6):
+        x0 = hcx + (i - 2.5) * 2.54 - pw / 2
+        plug = Part.makeBox(pw, 7.9, 14.0 + 20, V(x0, Y(3.8) - 3.95, Z_TOP + 2.5))
+        hit += lid.common(plug).Volume
+    chk(hit < 1e-3, f"6 servo plugs {pw} wide pass the header window ({hit:.3f} mm3)")
 say(f"stack: floor 0..{FLOOR}, board {Z_BOARD:.1f}..{Z_TOP:.1f}, lid underside {Z_UNDER:.1f}, top {Z_LID:.1f}")
 say(f"lever tip proud of lid top: {Z_TOP + H_LEVER_TIP - Z_LID:+.1f} mm")
 say(f"plunger proud: {PL_PROUD} mm, button actuator top z {z_btn:.1f}")
