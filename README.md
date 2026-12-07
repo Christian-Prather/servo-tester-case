@@ -38,8 +38,10 @@ Needs AstoCAD/FreeCAD (`astocadcmd-iso` or `freecadcmd`, override with
 | `stl/servo_tester_base.stl` | 1 | floor down | none | 4 x RX-M3x5.7 inserts |
 | `stl/servo_tester_lid.stl` | 1 | top face down | none | 5 snap tabs |
 | `stl/servo_tester_plunger_x6.stl` | 6 | stem top down | none | captive buttons |
+| `stl/servo_tester_slider_cap_testset.stl` | 3 | top face down | none | socket +0.1/+0.2/+0.3, marked 1/2/3 grooves |
+| `stl/servo_tester_slider_cap_fitNN.stl` | 6 | top face down | none | print 6 of the size that grips |
 
-PLA, 0.2 mm layers, 3 walls, 20% infill. Outer size 91.2 x 68.3 x 19.3 mm.
+PLA, 0.2 mm layers, 3 walls, 20% infill. Outer size 91.2 x 68.3 x 21.8 mm.
 
 ## Hardware
 
@@ -55,6 +57,10 @@ PLA, 0.2 mm layers, 3 walls, 20% infill. Outer size 91.2 x 68.3 x 19.3 mm.
 3. Drop the 6 plungers into the lid holes from the underside.
 4. Hold the lid top-down, lower the base + board onto it (plungers stay
    seated), press until the 5 tabs click over the bumps.
+5. Slider caps: press a test cap onto a lever through the slot (turn it
+   90 deg if the cross socket doesn't line up with the blade). Use the
+   loosest size that still holds, print 6 of it. Leave a small gap
+   between cap and lid so it doesn't rub.
 
 ## Measure when the board arrives
 
@@ -65,16 +71,20 @@ is an estimate. Caliper from the PCB top, update the constants in
 | Constant | Estimate | What to measure |
 |---|---|---|
 | `H_SLIDER_BODY` | 7.0 | slide pot metal body top |
-| `H_LEVER_TIP` | 12.0 | lever tip (now 2 mm proud of the lid) |
-| `H_BTN_TOP` | 5.0 | tactile plunger top |
+| `H_LEVER_TIP` | 12.0 | lever tip (caps reach down the slot) |
+| `LEVER_W`, `LEVER_T` | 2.0 x 1.0 | lever blade section (cap socket) |
+| `H_BTN_TOP` | 8.0 | tactile plunger top (from print test: 5.0 left the lid ~3 mm open) |
 | `H_HEADER`, `H_LCD`, `H_TERM`, `H_SWITCH` | 8.5, 3.5, 10, 6 | part tops |
 | `UNDER`, `PCB_T` | 2.5, 1.6 | pins under board, PCB thickness |
 | `HOLE_DX/DY`, `HOLE_D` | 77.3 x 54.8, 3.2 | hole spacing / dia |
 | `SL_X`, `BTN_PY` | photo | slider/button centres (11.1 pitch) |
 
-Risks, most likely first: lever too short to grip (lower the lid via
-`LID_CLR`, or add printed slider caps); hole spacing off (insert bosses
-miss); USB-C/switch protruding past the edge more than `GAP_L` = 1.0.
+Plungers tolerate a button top from about 7.5 to 9.2 mm above the PCB
+(`PL_PLAY` = 1.2 mm free lift before the seat).
+
+Risks, most likely first: cap socket orientation/size vs the real lever
+(`LEVER_W/T`, `CAP_FITS`); hole spacing off (insert bosses miss);
+USB-C/switch protruding past the edge more than `GAP_L` = 1.0.
 
 ## License
 

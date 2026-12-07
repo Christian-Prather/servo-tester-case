@@ -28,7 +28,7 @@ HOLE_D = 3.2
 # component heights above PCB top (ESTIMATES -> caliper these)
 H_SLIDER_BODY = 7.0
 H_LEVER_TIP = 12.0
-H_BTN_BODY, H_BTN_TOP = 3.5, 5.0        # 6x6x5 tactile switch
+H_BTN_BODY, H_BTN_TOP = 3.5, 8.0        # print test: 5.0 guess left the lid ~3 mm open
 H_HEADER = 8.5
 H_LCD = 3.5
 H_TERM = 10.0
@@ -40,7 +40,7 @@ GAP, GAP_L = 0.5, 1.0                   # board edge -> cavity wall (L = port si
 FLOOR = 2.0
 LIP, CLR, SKIRT = 1.6, 0.1, 1.6         # base lip | clearance | lid skirt (wall 3.3)
 R_OUT = 4.0
-TOP_T = 2.0
+TOP_T = 4.5                             # thick enough to recess the plunger seat
 LID_CLR = 1.0                           # lid underside above tallest covered part
 
 INS_D, INS_DEPTH, BOSS_D = 4.0, 6.7, 7.4  # ruthex RX-M3x5.7, one insert type
@@ -56,9 +56,16 @@ TAB_W, SLOT_W, TAB_L = 10.0, 1.0, 10.0
 BUMP, BUMP_W, ZC = 0.4, 5.6, Z_SHOULDER + 2.6
 WIN_W = 6.6   # < 7 mm bridge when the lid prints upside down
 # plunger
-PL_STEM, PL_HOLE, PL_FLANGE, PL_TIP = 6.0, 6.4, 8.5, 3.5
-PL_PROUD = 1.5
-PL_PLAY = 0.2
+PL_STEM, PL_HOLE, PL_FLANGE = 6.0, 6.4, 8.5
+PL_FL_H = 0.8                           # flange disc, flat bottom on the button (no nib)
+PL_PROUD = 1.5                          # stem above the lid at nominal button height
+PL_PLAY = 1.2                           # free lift before the cone hits its seat
+# slider caps: stem rides in the slot, cross socket grips the lever blade
+LEVER_W, LEVER_T = 2.0, 1.0             # lever blade estimate (caliper later)
+CAP_FITS = (0.1, 0.2, 0.3)              # socket oversize, test set
+SLOT_XW = 5.0                           # lid slot width
+CAP_STEM = 4.4                          # square stem
+CAP_W, CAP_L, CAP_H, CAP_GAP = 8.0, 7.0, 4.0, 0.5
 
 SL_X = [18.6, 29.8, 40.9, 52.0, 63.1, 74.2]   # slider lever / button centres
 SL_PY = (26.0, 39.4)                          # lever slot travel (PY)
@@ -184,15 +191,20 @@ through(IX0, 7.2, 6.8, 21.5, 0.8, "switch window")
 through(IX0, TERM_PY[0], 10.0, TERM_PY[1], 0.0, "terminal top")
 lid = cut(lid, Part.makeCylinder(1.25, 10, V(28.8, Y(18.2), Z_UNDER - 1)), "led")
 for i, x in enumerate(SL_X):
-    through(x - 1.75, SL_PY[0] - 0.5, x + 1.75, SL_PY[1] + 0.5, 0.8, f"slot{i+1}")
+    through(x - SLOT_XW / 2, SL_PY[0] + 1.0 - CAP_STEM / 2 - 0.3, x + SLOT_XW / 2,
+            SL_PY[1] - 1.0 + CAP_STEM / 2 + 0.3, 0.8, f"slot{i+1}")
 
-# plunger holes with 45deg conical seat on the underside
-SEAT_Z1 = Z_UNDER + (PL_FLANGE + 0.4 - PL_HOLE) / 2
+# plunger holes: counterbore from the underside up to the flange's top
+# travel limit, then a 45deg cone (prints as a roof) down to the stem hole
+SEAT_D = PL_FLANGE + 0.4
+SEAT_Z0 = Z_TOP + H_BTN_TOP + PL_FL_H + PL_PLAY         # counterbore top
+SEAT_Z1 = SEAT_Z0 + (SEAT_D - PL_HOLE) / 2
+assert SEAT_Z1 + 1.2 <= Z_LID, "top plate too thin over the plunger seat"
 for x in SL_X:
     c = V(x, Y(BTN_PY), 0)
-    lid = cut(lid, Part.makeCylinder(PL_HOLE / 2, 10, V(c.x, c.y, Z_UNDER - 1)), "plunger hole")
-    cone = Part.makeCone((PL_FLANGE + 0.4) / 2, PL_HOLE / 2, SEAT_Z1 - Z_UNDER, V(c.x, c.y, Z_UNDER))
-    lid = cut(lid, cone, "plunger seat")
+    lid = cut(lid, Part.makeCylinder(PL_HOLE / 2, 20, V(c.x, c.y, Z_UNDER - 1)), "plunger hole")
+    lid = cut(lid, Part.makeCylinder(SEAT_D / 2, SEAT_Z0 - Z_UNDER + 1, V(c.x, c.y, Z_UNDER - 1)), "plunger counterbore")
+    lid = cut(lid, Part.makeCone(SEAT_D / 2, PL_HOLE / 2, SEAT_Z1 - SEAT_Z0, V(c.x, c.y, SEAT_Z0)), "plunger seat")
 
 # snap tabs: two slots + a window per latch
 def tab_cuts(wall, s):
@@ -219,16 +231,33 @@ plungers = []
 z_btn = Z_TOP + H_BTN_TOP
 for x in SL_X:
     cx, cy = x, Y(BTN_PY)
-    tip_h = 1.5
-    z_fl = z_btn + tip_h                       # flange bottom
-    fl_h = 0.8
+    z_fl = z_btn                               # flat flange bottom sits on the button
+    fl_h = PL_FL_H
     cone_h = (PL_FLANGE - PL_STEM) / 2         # 45deg
-    # seat: cone in lid from Z_UNDER (d=PL_FLANGE+0.4) up; plunger cone d=PL_FLANGE at z_fl+fl_h
-    p = Part.makeCylinder(PL_TIP / 2, tip_h + 0.01, V(cx, cy, z_btn))
-    p = fuse(p, Part.makeCylinder(PL_FLANGE / 2, fl_h, V(cx, cy, z_fl)))
+    p = Part.makeCylinder(PL_FLANGE / 2, fl_h, V(cx, cy, z_fl))
     p = fuse(p, Part.makeCone(PL_FLANGE / 2, PL_STEM / 2, cone_h, V(cx, cy, z_fl + fl_h)))
     p = fuse(p, Part.makeCylinder(PL_STEM / 2, Z_LID + PL_PROUD - (z_fl + fl_h), V(cx, cy, z_fl + fl_h)))
     plungers.append(p)
+
+# --------------------------------------------------------------- slider caps
+def cross(w, t, h, z0, cx, cy):
+    a = Part.makeBox(w, t, h, V(cx - w / 2, cy - t / 2, z0))
+    b = Part.makeBox(t, w, h, V(cx - t / 2, cy - w / 2, z0))
+    return a.fuse(b).removeSplitter()
+
+Z_STEM0 = Z_TOP + H_SLIDER_BODY + 0.5                  # stem bottom over the pot body
+def make_cap(cx, cy, fit, grooves=0):
+    zb = Z_LID + CAP_GAP
+    c = rbox(cx - CAP_W / 2, cy - CAP_L / 2, cx + CAP_W / 2, cy + CAP_L / 2, zb, CAP_H, 1.5)
+    c = fuse(c, Part.makeBox(CAP_STEM, CAP_STEM, zb - Z_STEM0 + 0.01, V(cx - CAP_STEM / 2, cy - CAP_STEM / 2, Z_STEM0)))
+    c = cut(c, cross(LEVER_W + fit, LEVER_T + fit, zb + CAP_H - 1.2 - Z_STEM0 + 1, Z_STEM0 - 1, cx, cy), "cap socket")
+    for g in range(grooves):                            # size marks on the +x side
+        gy = cy + (g - (grooves - 1) / 2) * 1.6
+        c = cut(c, Part.makeBox(0.8, 0.6, CAP_H - 1.0, V(cx + CAP_W / 2 - 0.5, gy - 0.3, zb + 1.0)), "cap mark")
+    return c
+
+lever_mid = (SL_PY[0] + 1.0 + SL_PY[1] - 1.0) / 2
+caps = [make_cap(x, Y(lever_mid), CAP_FITS[1]) for x in SL_X]
 
 # --------------------------------------------------------------- checks
 ok = True
@@ -263,7 +292,20 @@ for i, x in enumerate(SL_X):
     for py in (SL_PY[0], SL_PY[1] - 2.0):
         lev = pbox(x - 1.0, py, x + 1.0, py + 2.0, Z_TOP, Z_TOP + H_LEVER_TIP)
         chk(lev.common(lid).Volume < 1e-3, f"lever{i+1} @PY{py:.1f} clears lid")
-# plunger seat play: plunger resting on button, cone gap to seat
+# slider caps over the full lever travel: clear lid, slider body, neighbours
+for i, x in enumerate(SL_X):
+    for py_c in (SL_PY[0] + 1.0, SL_PY[1] - 1.0):
+        cp = make_cap(x, Y(py_c), CAP_FITS[1])
+        chk(cp.common(lid).Volume < 1e-3, f"cap{i+1} @PY{py_c:.1f} clears lid")
+        chk(cp.common(comps[f"slider{i+1}"]).Volume < 1e-3, f"cap{i+1} @PY{py_c:.1f} clears pot body")
+say(f"cap socket depth {Z_LID + CAP_GAP + CAP_H - 1.2 - Z_STEM0:.1f} mm from stem bottom (z {Z_STEM0:.1f}); "
+    f"lever tip estimate z {Z_TOP + H_LEVER_TIP:.1f}")
+# plunger travel: seated on the button with PL_PLAY of lift before the cone seats
+for i, p in enumerate(plungers):
+    up = p.copy(); up.translate(V(0, 0, PL_PLAY - 0.05))
+    chk(up.common(lid).Volume < 1e-3, f"plunger{i+1} lifts {PL_PLAY - 0.05:.2f} free")
+    up2 = p.copy(); up2.translate(V(0, 0, PL_PLAY + 0.3))
+    chk(up2.common(lid).Volume > 1e-3, f"plunger{i+1} captive (seat stops it)")
 # servo plugs: 6 housings side by side on the header (2.54 pitch), wires up
 hcx = (11.7 + 27.3) / 2
 for pw in (2.54, 2.9):
@@ -307,12 +349,22 @@ for i in range(6):
     q = pl.copy(); q.translate(V((i % 3) * 12.0, (i // 3) * 12.0, 0))
     plset = q if plset is None else plset.fuse(q)
 export(plset, "servo_tester_plunger_x6.stl", flip=True)
+# caps print top face down, stem + socket open upward
+for fit in CAP_FITS:
+    export(make_cap(0, 0, fit), f"servo_tester_slider_cap_fit{int(fit*100):02d}.stl", flip=True)
+capset = None
+for k, fit in enumerate(CAP_FITS):
+    q = make_cap(k * 12.0, 0, fit, grooves=k + 1)
+    capset = q if capset is None else capset.fuse(q)
+export(capset, "servo_tester_slider_cap_testset.stl", flip=True)
 
 doc = App.newDocument("ServoTesterCase")
 for nm, s in (("Base", base), ("Lid", lid)):
     doc.addObject("Part::Feature", nm).Shape = s
 for i, p in enumerate(plungers):
     doc.addObject("Part::Feature", f"Plunger{i+1}").Shape = p
+for i, c in enumerate(caps):
+    doc.addObject("Part::Feature", f"SliderCap{i+1}").Shape = c
 doc.addObject("Part::Feature", "Board_ref").Shape = Part.makeCompound([pcb] + list(comps.values()))
 doc.saveAs(os.path.join(ROOT, "cad", "servo_tester_case.FCStd"))
 for nm, s in (("base", base), ("lid", lid), ("pcb", pcb)):
@@ -320,7 +372,7 @@ for nm, s in (("base", base), ("lid", lid), ("pcb", pcb)):
 Part.makeCompound(list(comps.values())).exportBrep(os.path.join(BUILD, "comps.brep"))
 Part.makeCompound(plungers).exportBrep(os.path.join(BUILD, "plungers.brep"))
 for nm, s in (("base", base), ("lid", lid), ("board", Part.makeCompound([pcb] + [c for k, c in comps.items() if k != "under"])),
-              ("plungers", Part.makeCompound(plungers))):
+              ("plungers", Part.makeCompound(plungers + caps))):
     Mesh.Mesh(s.tessellate(0.05)).write(os.path.join(BUILD, f"asm_{nm}.stl"))
 say("ALL CHECKS PASS" if ok else "SOME CHECKS FAILED")
 say("BUILD DONE")
