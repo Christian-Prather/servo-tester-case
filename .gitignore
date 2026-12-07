@@ -1,0 +1,4 @@
+*.FCBak
+build/
+ref/
+__pycache__/
