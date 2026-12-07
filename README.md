@@ -57,8 +57,8 @@ PLA, 0.2 mm layers, 3 walls, 20% infill. Outer size 91.2 x 68.3 x 21.8 mm.
 3. Drop the 6 plungers into the lid holes from the underside.
 4. Hold the lid top-down, lower the base + board onto it (plungers stay
    seated), press until the 5 tabs click over the bumps.
-5. Slider caps: press a test cap onto a lever through the slot (turn it
-   90 deg if the cross socket doesn't line up with the blade). Use the
+5. Slider caps: press a test cap onto a lever through the slot (the
+   socket's long side runs along the slot). Use the
    loosest size that still holds, print 6 of it. Leave a small gap
    between cap and lid so it doesn't rub.
 
