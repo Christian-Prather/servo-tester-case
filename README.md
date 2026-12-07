@@ -1,9 +1,11 @@
 # Case for the Treedix 6-channel LCD servo tester
 
-Reference: Treedix TRX10-0075 (Amazon B0G3X138V7), board 83.1 x 60.7 mm.
+Board: [Treedix RC Digital Servo Tester, LCD, 6 channels](https://www.amazon.com/dp/B0G3X138V7)
+(Treedix TRX10-0075, Amazon B0G3X138V7), 83.1 x 60.7 mm.
 No existing printable case fits this board (checked Printables: the
-"Treedix housing" 1724784 is their 7-segment knob tester, 810945 is the
-Hiwonder knob board).
+[Treedix housing](https://www.printables.com/model/1724784) is their
+7-segment knob tester, [810945](https://www.printables.com/model/810945)
+is the Hiwonder knob board).
 
 Snap-fit printed case: base tray (board on 4 heat-set inserts), lid with
 windows for the LCD, servo header and switch, slots for the 6 sliders,
