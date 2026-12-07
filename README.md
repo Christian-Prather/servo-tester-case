@@ -72,7 +72,7 @@ is an estimate. Caliper from the PCB top, update the constants in
 |---|---|---|
 | `H_SLIDER_BODY` | 7.0 | slide pot metal body top |
 | `H_LEVER_TIP` | 12.0 | lever tip (caps reach down the slot) |
-| `LEVER_W`, `LEVER_T` | 2.0 x 1.0 | lever blade section (cap socket) |
+| `LEVER_W`, `LEVER_T` | 1.6 x 3.1 | flat lever tab, across x along the slot (cap socket) |
 | `H_BTN_TOP` | 8.0 | tactile plunger top (from print test: 5.0 left the lid ~3 mm open) |
 | `H_HEADER`, `H_LCD`, `H_TERM`, `H_SWITCH` | 8.5, 3.5, 10, 6 | part tops |
 | `UNDER`, `PCB_T` | 2.5, 1.6 | pins under board, PCB thickness |

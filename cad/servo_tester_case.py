@@ -61,7 +61,7 @@ PL_FL_H = 0.8                           # flange disc, flat bottom on the button
 PL_PROUD = 1.5                          # stem above the lid at nominal button height
 PL_PLAY = 1.2                           # free lift before the cone hits its seat
 # slider caps: stem rides in the slot, cross socket grips the lever blade
-LEVER_W, LEVER_T = 2.0, 1.0             # lever blade estimate (caliper later)
+LEVER_W, LEVER_T = 1.6, 3.1             # flat lever tab: 1.6 across x 3.1 along the slot (photo, 43 px/mm)
 CAP_FITS = (0.1, 0.2, 0.3)              # socket oversize, test set
 SLOT_XW = 5.0                           # lid slot width
 CAP_STEM = 4.4                          # square stem
@@ -250,7 +250,8 @@ def make_cap(cx, cy, fit, grooves=0):
     zb = Z_LID + CAP_GAP
     c = rbox(cx - CAP_W / 2, cy - CAP_L / 2, cx + CAP_W / 2, cy + CAP_L / 2, zb, CAP_H, 1.5)
     c = fuse(c, Part.makeBox(CAP_STEM, CAP_STEM, zb - Z_STEM0 + 0.01, V(cx - CAP_STEM / 2, cy - CAP_STEM / 2, Z_STEM0)))
-    c = cut(c, cross(LEVER_W + fit, LEVER_T + fit, zb + CAP_H - 1.2 - Z_STEM0 + 1, Z_STEM0 - 1, cx, cy), "cap socket")
+    sw, sl = LEVER_W + fit, LEVER_T + fit              # rectangular socket, long side along the slot
+    c = cut(c, Part.makeBox(sw, sl, zb + CAP_H - 1.2 - Z_STEM0 + 1, V(cx - sw / 2, cy - sl / 2, Z_STEM0 - 1)), "cap socket")
     for g in range(grooves):                            # size marks on the +x side
         gy = cy + (g - (grooves - 1) / 2) * 1.6
         c = cut(c, Part.makeBox(0.8, 0.6, CAP_H - 1.0, V(cx + CAP_W / 2 - 0.5, gy - 0.3, zb + 1.0)), "cap mark")
