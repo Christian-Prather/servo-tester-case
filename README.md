@@ -39,7 +39,7 @@ Needs AstoCAD/FreeCAD (`astocadcmd-iso` or `freecadcmd`, override with
 | `stl/servo_tester_lid.stl` | 1 | top face down | none | 5 snap tabs |
 | `stl/servo_tester_plunger_x6.stl` | 6 | stem top down | none | captive buttons |
 | `stl/servo_tester_slider_cap_testset.stl` | 3 | top face down | none | socket +0.1/+0.2/+0.3, marked 1/2/3 grooves |
-| `stl/servo_tester_slider_cap_fitNN.stl` | 6 | top face down | none | print 6 of the size that grips |
+| `stl/servo_tester_slider_cap_x6.stl` | 6 | top face down | none | socket +0.05 (chosen after the test set) |
 
 PLA, 0.2 mm layers, 3 walls, 20% infill. Outer size 91.2 x 68.3 x 21.8 mm.
 

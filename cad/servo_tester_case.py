@@ -63,6 +63,7 @@ PL_PLAY = 1.2                           # free lift before the cone hits its sea
 # slider caps: stem rides in the slot, cross socket grips the lever blade
 LEVER_W, LEVER_T = 1.6, 3.1             # flat lever tab: 1.6 across x 3.1 along the slot (photo, 43 px/mm)
 CAP_FITS = (0.1, 0.2, 0.3)              # socket oversize, test set
+CAP_FIT = 0.05                          # chosen: +0.1 fit best but a bit loose
 SLOT_XW = 5.0                           # lid slot width
 CAP_STEM = 4.4                          # square stem
 CAP_W, CAP_L, CAP_H, CAP_GAP = 8.0, 7.0, 4.0, 0.5
@@ -258,7 +259,7 @@ def make_cap(cx, cy, fit, grooves=0):
     return c
 
 lever_mid = (SL_PY[0] + 1.0 + SL_PY[1] - 1.0) / 2
-caps = [make_cap(x, Y(lever_mid), CAP_FITS[1]) for x in SL_X]
+caps = [make_cap(x, Y(lever_mid), CAP_FIT) for x in SL_X]
 
 # --------------------------------------------------------------- checks
 ok = True
@@ -296,7 +297,7 @@ for i, x in enumerate(SL_X):
 # slider caps over the full lever travel: clear lid, slider body, neighbours
 for i, x in enumerate(SL_X):
     for py_c in (SL_PY[0] + 1.0, SL_PY[1] - 1.0):
-        cp = make_cap(x, Y(py_c), CAP_FITS[1])
+        cp = make_cap(x, Y(py_c), CAP_FIT)
         chk(cp.common(lid).Volume < 1e-3, f"cap{i+1} @PY{py_c:.1f} clears lid")
         chk(cp.common(comps[f"slider{i+1}"]).Volume < 1e-3, f"cap{i+1} @PY{py_c:.1f} clears pot body")
 say(f"cap socket depth {Z_LID + CAP_GAP + CAP_H - 1.2 - Z_STEM0:.1f} mm from stem bottom (z {Z_STEM0:.1f}); "
@@ -358,6 +359,11 @@ for k, fit in enumerate(CAP_FITS):
     q = make_cap(k * 12.0, 0, fit, grooves=k + 1)
     capset = q if capset is None else capset.fuse(q)
 export(capset, "servo_tester_slider_cap_testset.stl", flip=True)
+capx6 = None
+for i in range(6):
+    q = make_cap((i % 3) * 12.0, (i // 3) * 11.0, CAP_FIT)
+    capx6 = q if capx6 is None else capx6.fuse(q)
+export(capx6, "servo_tester_slider_cap_x6.stl", flip=True)
 
 doc = App.newDocument("ServoTesterCase")
 for nm, s in (("Base", base), ("Lid", lid)):
